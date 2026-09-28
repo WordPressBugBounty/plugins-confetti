@@ -1,63 +1,98 @@
 {
-	"_comment": "Every plugin Confetti Premium can integrate with. Premium builds this list live from the registered integrations; the free version has no integration code to read, so it reads this file to say how many there are and name a few. Regenerate it whenever an integration is added or removed.",
-	"integrations": [
-		"AffiliateWP",
-		"Beaver Builder",
-		"Bricks Builder",
-		"BuddyBoss/BuddyPress",
-		"Button Block",
-		"Charitable",
-		"CheckoutWC",
-		"ClickWhale",
-		"Contact Form 7",
-		"Divi Builder",
-		"Document Library Pro",
-		"Download Monitor",
-		"Easy Digital Downloads",
-		"Elementor",
-		"Event Tickets (The Events Calendar)",
-		"Everest Forms",
-		"Fluent Forms",
-		"Formidable Forms",
-		"Forminator",
-		"GiveWP",
-		"Gravity Forms",
-		"Greyd",
-		"Groundhogg",
-		"HappyForms",
-		"Holler Box",
-		"Hustle",
-		"JetFormBuilder",
-		"Kadence Blocks",
-		"Kali Forms",
-		"Leaky Paywall",
-		"LearnDash",
-		"LifterLMS",
-		"MC4WP (Mailchimp for WordPress)",
-		"MailPoet",
-		"Mailster",
-		"MemberMouse",
-		"MemberPress",
-		"Newsletter",
-		"Ninja Forms",
-		"Paid Memberships Pro",
-		"Popup Builder",
-		"Popup Maker",
-		"ProfilePress",
-		"Restrict Content Pro",
-		"Simple Membership",
-		"SliceWP",
-		"Solid Affiliate",
-		"Sunshine Photo Cart",
-		"SureCart",
-		"SureForms",
-		"Tutor LMS",
-		"Ultimate Member",
-		"WP Simple Pay",
-		"WP User Frontend",
-		"WPForms",
-		"WS Form",
-		"WooCommerce",
-		"weForms"
+	"_comment": "Every plugin Confetti Premium can integrate with, grouped the way the free Integrations tab shows them (the heading and text for each group id are in WPSunshine_Confetti_Options::integrations_promo_tab()). Premium builds its list live from the registered integrations; the free version has no integration code to read, so it reads this file. Each plugin's class, constant, function or theme is the same check its integration class uses, so free can say which ones are active on the site. Update this file whenever an integration is added or removed, then run `wp eval-file bin/check-integrations.php` on a site with Confetti Premium active to confirm it matches.",
+	"groups": [
+		{
+			"id": "stores",
+			"plugins": [
+				{ "name": "WooCommerce", "class": "WooCommerce" },
+				{ "name": "CheckoutWC", "constant": "CFW_VERSION" },
+				{ "name": "Easy Digital Downloads", "class": "Easy_Digital_Downloads" },
+				{ "name": "SureCart", "constant": "SURECART_PLUGIN_FILE" },
+				{ "name": "WP Simple Pay", "constant": "SIMPLE_PAY_VERSION" },
+				{ "name": "Sunshine Photo Cart", "class": "Sunshine_Photo_Cart" },
+				{ "name": "Event Tickets (The Events Calendar)", "class": "Tribe__Tickets__Main" },
+				{ "name": "GiveWP", "class": "Give" },
+				{ "name": "Charitable", "class": "Charitable" }
+			]
+		},
+		{
+			"id": "forms",
+			"plugins": [
+				{ "name": "Contact Form 7", "class": "WPCF7_ContactForm" },
+				{ "name": "Everest Forms", "class": "EverestForms" },
+				{ "name": "Fluent Forms", "constant": "FLUENTFORM" },
+				{ "name": "Formidable Forms", "class": "FrmForm" },
+				{ "name": "Forminator", "class": "Forminator" },
+				{ "name": "Gravity Forms", "class": "GFForms" },
+				{ "name": "HappyForms", "constant": "HAPPYFORMS_VERSION" },
+				{ "name": "JetFormBuilder", "constant": "JET_FORM_BUILDER_VERSION" },
+				{ "name": "Kali Forms", "constant": "KALIFORMS_PLUGIN_FILE" },
+				{ "name": "Ninja Forms", "class": "Ninja_Forms" },
+				{ "name": "SureForms", "constant": "SRFM_FILE" },
+				{ "name": "weForms", "class": "WeForms" },
+				{ "name": "WP User Frontend", "constant": "WPUF_VERSION" },
+				{ "name": "WPForms", "class": "WPForms" },
+				{ "name": "WS Form", "class": "WS_Form" }
+			]
+		},
+		{
+			"id": "builders",
+			"plugins": [
+				{ "name": "Beaver Builder", "class": "FLBuilder" },
+				{ "name": "Bricks Builder", "theme": "Bricks" },
+				{ "name": "Button Block", "function": "register_block_type" },
+				{ "name": "Divi Builder", "constant": "ET_BUILDER_PLUGIN_VERSION", "theme": "Divi" },
+				{ "name": "Elementor", "constant": "ELEMENTOR_VERSION" },
+				{ "name": "Greyd", "constant": "GREYD_VERSION" },
+				{ "name": "Kadence Blocks", "constant": "KADENCE_BLOCKS_VERSION" }
+			]
+		},
+		{
+			"id": "memberships",
+			"plugins": [
+				{ "name": "BuddyBoss/BuddyPress", "class": "BuddyPress" },
+				{ "name": "Leaky Paywall", "constant": "LEAKY_PAYWALL_VERSION" },
+				{ "name": "MemberMouse", "class": "MemberMouse" },
+				{ "name": "MemberPress", "constant": "MEPR_VERSION" },
+				{ "name": "Paid Memberships Pro", "constant": "PMPRO_VERSION" },
+				{ "name": "ProfilePress", "constant": "PPRESS_VERSION_NUMBER" },
+				{ "name": "Restrict Content Pro", "constant": "RCP_ROOT" },
+				{ "name": "Simple Membership", "constant": "SIMPLE_WP_MEMBERSHIP_VER" },
+				{ "name": "Ultimate Member", "constant": "ultimatemember_version" }
+			]
+		},
+		{
+			"id": "courses",
+			"plugins": [
+				{ "name": "LearnDash", "class": "SFWD_LMS" },
+				{ "name": "LifterLMS", "class": "LifterLMS" },
+				{ "name": "Tutor LMS", "function": "tutor" }
+			]
+		},
+		{
+			"id": "email",
+			"plugins": [
+				{ "name": "Groundhogg", "constant": "GROUNDHOGG_VERSION" },
+				{ "name": "Holler Box", "class": "Holler_Box" },
+				{ "name": "Hustle", "constant": "HUSTLE_SUI_VERSION" },
+				{ "name": "MailPoet", "class": "MailPoet\\API\\API" },
+				{ "name": "Mailster", "class": "Mailster" },
+				{ "name": "MC4WP (Mailchimp for WordPress)", "constant": "MC4WP_VERSION" },
+				{ "name": "Newsletter", "constant": "NEWSLETTER_VERSION" },
+				{ "name": "Popup Builder", "class": [ "sgpb\\SGPopup", "SGPopup" ] },
+				{ "name": "Popup Maker", "class": "Popup_Maker" }
+			]
+		},
+		{
+			"id": "other",
+			"plugins": [
+				{ "name": "AffiliateWP", "class": "Affiliate_WP" },
+				{ "name": "ClickWhale", "constant": "CLICKWHALE_VERSION" },
+				{ "name": "Document Library Pro", "class": [ "Barn2\\Plugin\\Document_Library_Advanced\\Plugin", "Barn2\\Plugin\\Document_Library_Pro\\Plugin" ] },
+				{ "name": "Download Monitor", "constant": "DLM_VERSION" },
+				{ "name": "SliceWP", "class": "SliceWP" },
+				{ "name": "Solid Affiliate", "class": "SolidAffiliate" }
+			]
+		}
 	]
 }

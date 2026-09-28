@@ -140,6 +140,8 @@ class WPSunshine_Confetti {
 
 		if ( is_admin() ) {
 			include_once WPS_CONFETTI_ABSPATH . '/includes/admin/class-options.php';
+			include_once WPS_CONFETTI_ABSPATH . '/includes/admin/class-setup.php';
+			include_once WPS_CONFETTI_ABSPATH . '/includes/admin/class-setup-updates.php';
 			include_once WPS_CONFETTI_ABSPATH . '/includes/admin/promos.php';
 		} else {
 			include_once WPS_CONFETTI_ABSPATH . '/includes/class-shortcode.php';
@@ -204,15 +206,56 @@ class WPSunshine_Confetti {
 			return $names;
 		}
 
+		$names = array();
+		foreach ( $this->get_integration_groups() as $group ) {
+			$names = array_merge( $names, wp_list_pluck( $group['plugins'], 'name' ) );
+		}
+		sort( $names );
+
+		return $names;
+	}
+
+	/**
+	 * Every plugin Premium integrates with, grouped by type, from
+	 * integrations.json. Each plugin gets an 'active' flag saying whether it
+	 * is running on this site, using the same check its integration class does.
+	 *
+	 * @return array
+	 */
+	public function get_integration_groups() {
+
 		$file = WPS_CONFETTI_ABSPATH . '/integrations.json';
 
 		if ( ! file_exists( $file ) ) {
 			return array();
 		}
 
-		$data = json_decode( file_get_contents( $file ), true );
+		$data   = json_decode( file_get_contents( $file ), true );
+		$groups = isset( $data['groups'] ) ? $data['groups'] : array();
+		$theme  = wp_get_theme();
 
-		return isset( $data['integrations'] ) ? $data['integrations'] : array();
+		foreach ( $groups as &$group ) {
+			foreach ( $group['plugins'] as &$plugin ) {
+				$active = false;
+				foreach ( (array) ( $plugin['class'] ?? array() ) as $class ) {
+					$active = $active || class_exists( $class );
+				}
+				foreach ( (array) ( $plugin['constant'] ?? array() ) as $constant ) {
+					$active = $active || defined( $constant );
+				}
+				foreach ( (array) ( $plugin['function'] ?? array() ) as $function ) {
+					$active = $active || function_exists( $function );
+				}
+				if ( ! empty( $plugin['theme'] ) ) {
+					$active = $active || $plugin['theme'] === $theme->name || $plugin['theme'] === $theme->parent_theme;
+				}
+				$plugin['active'] = $active;
+			}
+			unset( $plugin );
+		}
+		unset( $group );
+
+		return $groups;
 	}
 
 	/**

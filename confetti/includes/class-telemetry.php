@@ -32,9 +32,9 @@ class WPSunshine_Confetti_Telemetry {
 
 		if ( is_admin() ) {
 			add_action( 'admin_init', array( $this, 'maybe_schedule' ) );
-			add_action( 'admin_notices', array( $this, 'notice' ) );
 			add_action( 'admin_notices', array( $this, 'manual_send' ) );
-			add_action( 'wp_ajax_wps_confetti_telemetry', array( $this, 'ajax_opt' ) );
+			add_action( 'wps_confetti_setup_fields', array( $this, 'setup_field' ), 20 );
+			add_action( 'wps_confetti_setup_save', array( $this, 'setup_save' ) );
 			add_action( 'wps_confetti_options_tab_usage', array( $this, 'settings_panel' ), 20 );
 			add_filter( 'wps_confetti_save_tab_usage', array( $this, 'save_settings' ), 10, 2 );
 		}
@@ -85,66 +85,34 @@ class WPSunshine_Confetti_Telemetry {
 	}
 
 	/**
-	 * Ask once, on the Confetti settings page only.
+	 * The question on the welcome page shown after the plugin is turned on.
+	 * Off unless the person ticks it.
 	 */
-	public function notice() {
-
-		if ( ! isset( $_GET['page'] ) || 'wps_confetti' !== $_GET['page'] ) {
-			return;
-		}
-		if ( ! current_user_can( 'manage_options' ) || '' !== $this->get_status() ) {
-			return;
-		}
+	public function setup_field() {
 		?>
-		<div id="wps-confetti-telemetry-notice" class="notice notice-info">
-			<p style="font-size: 16px; font-weight: 600;"><?php esc_html_e( 'Help improve Confetti', 'confetti' ); ?></p>
-			<p><?php esc_html_e( 'Sharing anonymous usage data shows us which confetti styles and plugin integrations get used most, so we know where to focus next.', 'confetti' ); ?></p>
-			<p>
-				<strong><?php esc_html_e( 'What is sent:', 'confetti' ); ?></strong>
-				<?php esc_html_e( 'Plugin, WordPress and PHP versions, site language, theme name, which confetti styles and options your instances use, and which integrations are turned on or available. No site URL, email address, or personal data is ever sent.', 'confetti' ); ?>
-				<a href="https://wpsunshine.com/documentation/anonymous-usage-data/?utm_source=plugin&utm_medium=link&utm_campaign=confetti" target="_blank"><?php esc_html_e( 'Learn more', 'confetti' ); ?></a>
-			</p>
-			<p>
-				<button type="button" class="button button-primary wps-confetti-telemetry-choice" data-choice="yes"><?php esc_html_e( 'Yes, share anonymous data', 'confetti' ); ?></button>
-				<button type="button" class="button wps-confetti-telemetry-choice" data-choice="no"><?php esc_html_e( 'No thanks', 'confetti' ); ?></button>
-			</p>
+		<div class="wps-setup__section">
+			<h2><?php esc_html_e( 'Help improve Confetti', 'confetti' ); ?></h2>
+			<p class="wps-setup__lead"><?php esc_html_e( 'Sharing anonymous usage data shows me which confetti styles and plugin integrations get used most, so I know where to focus next.', 'confetti' ); ?></p>
+			<div class="wps-setup__field">
+				<label class="wps-setup__checkbox">
+					<input type="checkbox" name="telemetry" value="yes" <?php checked( 'yes', $this->get_status() ); ?> />
+					<?php esc_html_e( 'Share anonymous usage data once a week', 'confetti' ); ?>
+				</label>
+				<p class="description">
+					<?php esc_html_e( 'Plugin, WordPress and PHP versions, site language, theme name, which confetti styles and options your instances use, and which integrations are turned on or available. No site URL, email address, or personal data is ever sent.', 'confetti' ); ?>
+					<a href="https://wpsunshine.com/documentation/anonymous-usage-data/?utm_source=plugin&utm_medium=setup&utm_campaign=confetti" target="_blank"><?php esc_html_e( 'Learn more', 'confetti' ); ?></a>
+				</p>
+			</div>
 		</div>
-		<script>
-		jQuery( document ).on( 'click', '.wps-confetti-telemetry-choice', function() {
-			var choice = jQuery( this ).data( 'choice' );
-			jQuery.post( ajaxurl, {
-				action: 'wps_confetti_telemetry',
-				choice: choice,
-				nonce: '<?php echo esc_js( wp_create_nonce( 'wps_confetti_telemetry' ) ); ?>'
-			}, function() {
-				jQuery( '#wps-confetti-telemetry-notice' ).fadeOut();
-				jQuery( '#wps-confetti-telemetry-checkbox' ).prop( 'checked', 'yes' === choice );
-			} );
-		} );
-		</script>
 		<?php
-
 	}
 
 	/**
-	 * Save a yes/no from the admin notice.
+	 * Save the welcome page answer. Nonce and capability are checked by
+	 * WPSunshine_Confetti_Setup::save().
 	 */
-	public function ajax_opt() {
-
-		check_ajax_referer( 'wps_confetti_telemetry', 'nonce' );
-
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( __( 'Not allowed', 'confetti' ), 403 );
-		}
-
-		$choice = isset( $_POST['choice'] ) ? sanitize_key( $_POST['choice'] ) : '';
-		if ( ! in_array( $choice, array( 'yes', 'no' ), true ) ) {
-			wp_send_json_error( __( 'Invalid choice', 'confetti' ), 400 );
-		}
-
-		$this->set_status( $choice );
-		wp_send_json_success();
-
+	public function setup_save() {
+		$this->set_status( ! empty( $_POST['telemetry'] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 	}
 
 	/**

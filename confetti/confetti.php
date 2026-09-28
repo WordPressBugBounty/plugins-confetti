@@ -3,7 +3,7 @@
  * Plugin Name: Confetti
  * Plugin URI: https://www.wpsunshine.com/plugins/confetti
  * Description: Add some fun and excitement to your site with confetti effects on any page of your WordPress site via shortcode or block, easily!
- * Version: 2.0
+ * Version: 2.0.1
  * Author: WP Sunshine
  * Author URI: https://www.wpsunshine.com
  * Text Domain: confetti
@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  */
 if ( ! defined( 'WPS_CONFETTI_VERSION' ) ) {
 
-	define( 'WPS_CONFETTI_VERSION', '2.0' );
+	define( 'WPS_CONFETTI_VERSION', '2.0.1' );
 	define( 'WPS_CONFETTI_NAME', 'Confetti' );
 	define( 'WPS_CONFETTI_PLUGIN_FILE', __FILE__ );
 	define( 'WPS_CONFETTI_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -57,4 +57,12 @@ if ( ! defined( 'WPS_CONFETTI_VERSION' ) ) {
 	);
 
 }
+
+// The first time the plugin is turned on, the next admin page load opens the welcome page.
+register_activation_hook(
+	__FILE__,
+	function () {
+		set_transient( 'wps_confetti_activated', 1, MINUTE_IN_SECONDS );
+	}
+);
 

@@ -49,6 +49,8 @@ class WPSunshine_Confetti_Options {
 
 		// Add settings page.
 		add_action( 'admin_menu', array( $this, 'options_page_menu' ) );
+
+		add_filter( 'plugin_action_links', array( $this, 'plugin_action_links' ), 10, 2 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts' ) );
 		add_action( 'wps_confetti_header_links', array( $this, 'header_links' ) );
 
@@ -73,6 +75,26 @@ class WPSunshine_Confetti_Options {
 	 */
 	public function options_page_menu() {
 		add_options_page( __( 'Confetti', 'confetti' ), __( 'Confetti', 'confetti' ), 'manage_options', 'wps_confetti', array( $this, 'options_page' ) );
+	}
+
+	/**
+	 * Put a Settings link first in Confetti's row on the Plugins page.
+	 *
+	 * Only one copy of the core loads when free and Premium are both active,
+	 * so this matches every active row by main file name rather than by the
+	 * one plugin file this copy knows about.
+	 *
+	 * @param array  $links       Existing links.
+	 * @param string $plugin_file Plugin path relative to the plugins folder.
+	 * @return array
+	 */
+	public function plugin_action_links( $links, $plugin_file ) {
+		if ( ! in_array( basename( $plugin_file ), array( 'confetti.php', 'confetti-premium.php' ), true ) || ! is_plugin_active( $plugin_file ) ) {
+			return $links;
+		}
+		$settings = '<a href="' . esc_url( admin_url( 'options-general.php?page=wps_confetti' ) ) . '">' . esc_html__( 'Settings', 'confetti' ) . '</a>';
+		array_unshift( $links, $settings );
+		return $links;
 	}
 
 	/**
@@ -216,6 +238,64 @@ class WPSunshine_Confetti_Options {
 
 			$( document ).on( 'click', function(){
 				$( '.wps-instance-menu' ).hide();
+			});
+
+			// Instance switcher: a dropdown with a search box, so a long list stays tidy.
+			var switcher = $( '.wps-instance-switcher' );
+			var toggle   = switcher.find( '.wps-instance-switcher__toggle' );
+			var panel    = switcher.find( '.wps-instance-switcher__panel' );
+			var search   = switcher.find( '.wps-instance-switcher__search' );
+
+			function switcher_open( open ) {
+				panel.prop( 'hidden', ! open );
+				toggle.attr( 'aria-expanded', open ? 'true' : 'false' );
+				if ( open ) {
+					search.val( '' ).trigger( 'input' );
+					( search.length ? search : panel.find( 'a' ).first() ).trigger( 'focus' );
+				}
+			}
+
+			toggle.on( 'click', function(e){
+				e.stopPropagation();
+				switcher_open( panel.prop( 'hidden' ) );
+			});
+
+			switcher.on( 'click', function(e){
+				e.stopPropagation();
+			});
+
+			$( document ).on( 'click', function(){
+				switcher_open( false );
+			});
+
+			search.on( 'input', function(){
+				var term  = $( this ).val().toLowerCase().trim();
+				var shown = 0;
+				panel.find( 'li' ).each(function(){
+					var match = ! term || $( this ).text().toLowerCase().indexOf( term ) !== -1;
+					$( this ).prop( 'hidden', ! match );
+					shown += match ? 1 : 0;
+				});
+				panel.find( '.wps-instance-switcher__empty' ).prop( 'hidden', shown > 0 );
+			});
+
+			// Arrow keys move through the list, Enter in the search box opens the first match.
+			panel.on( 'keydown', function(e){
+				var links = panel.find( 'li:not([hidden]) a' );
+				var index = links.index( document.activeElement );
+				if ( e.key === 'Escape' ) {
+					switcher_open( false );
+					toggle.trigger( 'focus' );
+				} else if ( e.key === 'ArrowDown' ) {
+					e.preventDefault();
+					links.eq( Math.min( index + 1, links.length - 1 ) ).trigger( 'focus' );
+				} else if ( e.key === 'ArrowUp' ) {
+					e.preventDefault();
+					( index <= 0 ? search : links.eq( index - 1 ) ).trigger( 'focus' );
+				} else if ( e.key === 'Enter' && e.target === search[ 0 ] && links.length ) {
+					e.preventDefault();
+					window.location = links.first().attr( 'href' );
+				}
 			});
 
 			// Rename shows the name field rather than sending you elsewhere.
@@ -552,6 +632,12 @@ class WPSunshine_Confetti_Options {
 	 * Display options page.
 	 */
 	public function options_page() {
+
+		if ( isset( $_GET['wps_confetti_setup'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			do_action( 'wps_confetti_setup_page' );
+			return;
+		}
+
 		$options = WPS_Confetti()->get_options( true );
 		?>
 		<div id="wps-aa-admin">
@@ -699,8 +785,8 @@ class WPSunshine_Confetti_Options {
 	}
 
 	/**
-	 * The row of instance tabs, with the menu on the one being edited and the
-	 * add button on the end.
+	 * The instance switcher dropdown, the menu for the one being edited, and
+	 * the add button.
 	 *
 	 * @param array  $instances           Every instance.
 	 * @param string $current_instance_id Instance being edited.
@@ -712,25 +798,40 @@ class WPSunshine_Confetti_Options {
 		?>
 		<div class="wps-instance-nav">
 
-			<div class="wps-instance-tabs">
-				<?php foreach ( $instances as $instance_id => $instance_data ) : ?>
-					<?php $is_current = ( $current_instance_id === $instance_id ); ?>
-					<div class="wps-instance-tab<?php echo $is_current ? ' is-current' : ''; ?>">
-						<a href="<?php echo esc_url( admin_url( 'options-general.php?page=wps_confetti&tab=instances&editing_instance=' . $instance_id ) ); ?>" class="wps-instance-tab__name">
-							<?php echo esc_html( $instance_data['name'] ); ?>
-						</a>
-						<?php if ( $is_current ) : ?>
-							<button type="button" class="wps-instance-menu-toggle" aria-label="<?php esc_attr_e( 'Instance actions', 'confetti' ); ?>">&hellip;</button>
-							<div class="wps-instance-menu">
-								<?php do_action( 'wps_confetti_instance_menu_before', $instance_id, $instance_data ); ?>
-								<a href="#" class="wps-copy-instance-shortcode" data-shortcode="<?php echo esc_attr( $this->instance_shortcode( $instance_id ) ); ?>">
-									<span class="dashicons dashicons-shortcode"></span> <?php _e( 'Copy shortcode', 'confetti' ); ?>
-								</a>
-								<?php do_action( 'wps_confetti_instance_menu', $instance_id, $instance_data ); ?>
-							</div>
-						<?php endif; ?>
-					</div>
-				<?php endforeach; ?>
+			<?php if ( count( $instances ) < 2 ) : ?>
+				<?php // Only one instance, so there is nothing to switch to. Same box, no dropdown. ?>
+				<div class="wps-instance-switcher__toggle is-single">
+					<span class="wps-instance-switcher__eyebrow"><?php esc_html_e( 'Editing', 'confetti' ); ?></span>
+					<span class="wps-instance-switcher__name"><?php echo esc_html( $instance['name'] ); ?></span>
+				</div>
+			<?php else : ?>
+			<div class="wps-instance-switcher">
+				<button type="button" class="wps-instance-switcher__toggle" aria-expanded="false" aria-controls="wps-instance-switcher-panel">
+					<span class="wps-instance-switcher__eyebrow"><?php esc_html_e( 'Editing', 'confetti' ); ?></span>
+					<span class="wps-instance-switcher__name"><?php echo esc_html( $instance['name'] ); ?></span>
+					<span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span>
+				</button>
+				<div class="wps-instance-switcher__panel" id="wps-instance-switcher-panel" hidden>
+					<input type="search" class="wps-instance-switcher__search" placeholder="<?php esc_attr_e( 'Search instances', 'confetti' ); ?>" aria-label="<?php esc_attr_e( 'Search instances', 'confetti' ); ?>" />
+					<ul class="wps-instance-switcher__list">
+						<?php foreach ( $instances as $instance_id => $instance_data ) : ?>
+							<li><a href="<?php echo esc_url( admin_url( 'options-general.php?page=wps_confetti&tab=instances&editing_instance=' . $instance_id ) ); ?>"<?php echo ( $current_instance_id === $instance_id ) ? ' class="is-current" aria-current="page"' : ''; ?>><?php echo esc_html( $instance_data['name'] ); ?></a></li>
+						<?php endforeach; ?>
+					</ul>
+					<p class="wps-instance-switcher__empty" hidden><?php esc_html_e( 'No instances match.', 'confetti' ); ?></p>
+				</div>
+			</div>
+			<?php endif; ?>
+
+			<div class="wps-instance-actions">
+				<button type="button" class="wps-instance-menu-toggle" aria-label="<?php esc_attr_e( 'Instance actions', 'confetti' ); ?>">&hellip;</button>
+				<div class="wps-instance-menu">
+					<?php do_action( 'wps_confetti_instance_menu_before', $current_instance_id, $instances[ $current_instance_id ] ); ?>
+					<a href="#" class="wps-copy-instance-shortcode" data-shortcode="<?php echo esc_attr( $this->instance_shortcode( $current_instance_id ) ); ?>">
+						<span class="dashicons dashicons-shortcode"></span> <?php _e( 'Copy shortcode', 'confetti' ); ?>
+					</a>
+					<?php do_action( 'wps_confetti_instance_menu', $current_instance_id, $instances[ $current_instance_id ] ); ?>
+				</div>
 			</div>
 
 			<?php if ( count( $instances ) < WPS_Confetti()->get_max_instances() ) : ?>
@@ -814,40 +915,68 @@ class WPSunshine_Confetti_Options {
 	}
 
 	/**
-	 * Display integrations tab (promo for free version)
+	 * The Integrations tab in the free version: every plugin Premium works
+	 * with, grouped by type, with the ones active on this site picked out.
 	 */
 	public function integrations_promo_tab() {
+		$groups = WPS_Confetti()->get_integration_groups();
+		$text   = array(
+			'stores'      => array( __( 'Stores, payments & donations', 'confetti' ), __( 'Confetti after a purchase or a donation. WooCommerce and Easy Digital Downloads can also celebrate when a discount code is applied.', 'confetti' ) ),
+			'forms'       => array( __( 'Forms', 'confetti' ), __( 'Confetti after a form is sent. Most let you pick a different effect for each form.', 'confetti' ) ),
+			'builders'    => array( __( 'Page builders & blocks', 'confetti' ), __( 'Confetti on forms and buttons you build in the editor, set up in each element\'s own settings.', 'confetti' ) ),
+			'memberships' => array( __( 'Memberships & communities', 'confetti' ), __( 'Confetti when someone signs up or buys a membership.', 'confetti' ) ),
+			'courses'     => array( __( 'Online courses', 'confetti' ), __( 'Confetti when a student enrolls, passes a quiz, or finishes a lesson or course. Pick a different effect for each one.', 'confetti' ) ),
+			'email'       => array( __( 'Email lists & popups', 'confetti' ), __( 'Confetti when someone joins your list, or when a popup opens or its form is sent.', 'confetti' ) ),
+			'other'       => array( __( 'Affiliates, downloads & links', 'confetti' ), __( 'Confetti when an affiliate signs up, a file is downloaded, or a link is clicked.', 'confetti' ) ),
+		);
+		$found  = array();
+		foreach ( $groups as $group ) {
+			$found = array_merge( $found, wp_list_filter( $group['plugins'], array( 'active' => true ) ) );
+		}
+		// The Button Block works on every site, so it says nothing about this one.
+		$found = wp_list_filter( $found, array( 'name' => 'Button Block' ), 'NOT' );
 		?>
-		<div class="wps-promo">
-			<h2><?php _e( 'Trigger Confetti with Popular Plugins', 'confetti' ); ?></h2>
-			<p><?php _e( 'Upgrade to Premium to automatically trigger confetti animations when users complete actions in popular WordPress plugins.', 'confetti' ); ?></p>
-			<ul>
-				<li><strong><?php _e( 'WooCommerce', 'confetti' ); ?></strong> - <?php _e( 'Trigger confetti on order completion, product purchase, or cart actions', 'confetti' ); ?></li>
-				<li><strong><?php _e( 'Gravity Forms', 'confetti' ); ?></strong> - <?php _e( 'Show confetti when forms are successfully submitted', 'confetti' ); ?></li>
-				<li><strong><?php _e( 'WPForms', 'confetti' ); ?></strong> - <?php _e( 'Celebrate form submissions with confetti', 'confetti' ); ?></li>
-				<li><strong><?php _e( 'Contact Form 7', 'confetti' ); ?></strong> - <?php _e( 'Add confetti to successful form submissions', 'confetti' ); ?></li>
-				<li><strong><?php _e( 'Fluent Forms', 'confetti' ); ?></strong> - <?php _e( 'Trigger confetti on form completion', 'confetti' ); ?></li>
-				<li><strong><?php _e( 'Elementor Forms', 'confetti' ); ?></strong> - <?php _e( 'Add confetti effects to Elementor form submissions', 'confetti' ); ?></li>
-				<li><strong><?php _e( 'LearnDash', 'confetti' ); ?></strong> - <?php _e( 'Celebrate course completions and quiz successes', 'confetti' ); ?></li>
-				<li><strong><?php _e( 'MemberPress', 'confetti' ); ?></strong> - <?php _e( 'Welcome new members with confetti', 'confetti' ); ?></li>
-				<li><strong><?php _e( 'Easy Digital Downloads', 'confetti' ); ?></strong> - <?php _e( 'Show confetti on successful purchases', 'confetti' ); ?></li>
-			</ul>
+		<div class="wps-integrations-promo">
 
-			<h3><?php _e( 'Additional Premium Features:', 'confetti' ); ?></h3>
-			<ul>
-				<li><?php _e( 'More advanced confetti styling options', 'confetti' ); ?></li>
-				<li><?php _e( 'Enable/disable integrations individually', 'confetti' ); ?></li>
-				<li><?php _e( 'Choose which confetti instance to use per integration', 'confetti' ); ?></li>
-			</ul>
-
-			<div style="margin-top: 30px;">
-				<a href="https://wpsunshine.com/plugins/confetti/?utm_source=plugin&utm_medium=integrations_tab&utm_campaign=confetti" target="_blank" class="button button-primary button-large">
-					<?php _e( 'Upgrade to Premium', 'confetti' ); ?>
-				</a>
-				<p style="margin-top: 15px; font-size: 12px; color: #666;">
-					<?php _e( 'Starting at $19/year', 'confetti' ); ?> &mdash; <?php _e( '14 days money back guarantee', 'confetti' ); ?>
+			<div class="wps-integrations-promo__intro">
+				<span class="wps-badge"><?php esc_html_e( 'Premium', 'confetti' ); ?></span>
+				<h2><?php esc_html_e( 'Fire confetti from your other plugins', 'confetti' ); ?></h2>
+				<p>
+					<?php
+					printf(
+						/* translators: %d: number of plugin integrations. */
+						esc_html__( 'Confetti Premium goes off on its own when something good happens in another plugin: a sale, a form sent, a course finished. It works with %d plugins, and you choose which of your confetti effects each one fires.', 'confetti' ),
+						count( WPS_Confetti()->get_integration_names() )
+					);
+					?>
+				</p>
+				<?php if ( $found ) : ?>
+					<p><strong><?php esc_html_e( 'Active on your site:', 'confetti' ); ?></strong></p>
+					<ul class="wps-integrations-promo__plugins">
+						<?php foreach ( $found as $plugin ) : ?>
+							<li class="is-active"><?php echo esc_html( $plugin['name'] ); ?></li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
+				<p>
+					<a href="https://wpsunshine.com/plugins/confetti/?utm_source=plugin&utm_medium=integrations_tab&utm_campaign=plugin_upgrade" target="_blank" class="button button-primary"><?php esc_html_e( 'Upgrade — from $19/yr', 'confetti' ); ?></a>
+					<span class="wps-integrations-promo__fineprint"><?php esc_html_e( '14-day money back guarantee', 'confetti' ); ?></span>
 				</p>
 			</div>
+
+			<?php foreach ( $groups as $group ) : ?>
+				<?php list( $label, $fires ) = isset( $text[ $group['id'] ] ) ? $text[ $group['id'] ] : array( $group['id'], '' ); ?>
+				<div class="wps-integrations-promo__group">
+					<h3><?php echo esc_html( $label ); ?></h3>
+					<p><?php echo esc_html( $fires ); ?></p>
+					<ul class="wps-integrations-promo__plugins">
+						<?php foreach ( $group['plugins'] as $plugin ) : ?>
+							<li<?php echo $plugin['active'] ? ' class="is-active"' : ''; ?>><?php echo esc_html( $plugin['name'] ); ?></li>
+						<?php endforeach; ?>
+					</ul>
+				</div>
+			<?php endforeach; ?>
+
 		</div>
 		<?php
 	}

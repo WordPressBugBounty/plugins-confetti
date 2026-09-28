@@ -4,7 +4,7 @@ Tags: confetti, celebration, animation, thank you page, effects
 Requires at least: 5.5
 Tested up to: 7.1.1
 Requires PHP: 7.4
-Stable tag: 2.0
+Stable tag: 2.0.1
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -12,7 +12,7 @@ Add a confetti celebration to any page with a block or shortcode. Seven styles, 
 
 == Description ==
 
-https://www.youtube.com/watch?v=-leuiB9RmHM
+https://youtu.be/n9PfaxBOHus
 
 Confetti is a small plugin that fires a confetti animation on any page of your WordPress site. I built it because a thank you page or a sign up confirmation is a happy moment for your visitor, and a plain "Success" message doesn't do much with it. A burst of confetti does.
 
@@ -72,7 +72,7 @@ Each integration lets you choose which saved confetti effect it uses, so a big o
 
 = Anonymous usage data =
 
-Confetti can send me anonymous usage data once a week, but only if you say yes on the settings page. It is off until then, and you can turn it off any time from the Usage tab. What is sent: plugin, WordPress and PHP versions, site language, theme name, which confetti styles and options you use, and which integrations are turned on or available. Your site URL, email address, and personal data are never sent.
+Confetti can send me anonymous usage data once a week, but only if you say yes on the welcome page you see after turning the plugin on. It is off until then, and you can turn it off any time from the Usage tab. What is sent: plugin, WordPress and PHP versions, site language, theme name, which confetti styles and options you use, and which integrations are turned on or available. Your site URL, email address, and personal data are never sent.
 
 == Installation ==
 
@@ -116,14 +116,23 @@ Only if you turn it on. Anonymous usage data is off by default and can be enable
 
 == Screenshots ==
 
-1. Pick a confetti style on the settings page and preview it live before saving.
+1. Pick a confetti style on the settings page and preview it full screen before you save.
 2. The Confetti block in the editor with its trigger setting: fire on page load or when it scrolls into view.
-3. Confetti firing on a thank you page after a form submission.
-4. Copy the `[confetti]` shortcode from the Usage tab with one click.
-5. Premium: choose colors, shapes, emojis and size to match your site.
-6. Premium: pick which saved confetti effect fires for each WooCommerce, form and membership integration.
+3. The Repeating Cannon style going off when the page loads.
+4. The Usage tab, with the `[confetti]` shortcode ready to copy.
+
+== External services ==
+
+**WP Sunshine email list.** The welcome page you see after turning the plugin on offers to sign you up for emails about Confetti. When you click "Sign up and continue", the plugin sends the first name and email you entered, plus your site's time zone, to wpsunshine.com. Nothing is sent if you click "Continue without signing up" or skip the page. See the WP Sunshine [privacy policy](https://wpsunshine.com/privacy-policy/).
+
+**Anonymous usage data.** Only if you tick the box on the welcome page or the Usage tab, the plugin sends anonymous usage data to wpsunshine.com once a week: plugin, WordPress and PHP versions, site language, theme name, which confetti styles and options you use, and which integrations are turned on or available. Your site URL, email address, and personal data are never sent. Nothing is sent while the box is unticked. See the WP Sunshine [privacy policy](https://wpsunshine.com/privacy-policy/).
 
 == Changelog ==
+
+= 2.0.1 - September 28, 2026 =
+* New: A welcome page after you first turn the plugin on, with an optional email signup and the anonymous usage data question. The usage data notice on the settings page is gone.
+* New: A Settings link under Confetti on the Plugins page.
+* Enhancement: The Integrations tab lists every plugin Confetti Premium works with, grouped by type, and shows which ones are active on your site.
 
 = 2.0 - September 21, 2026 =
 * New: Rebuilt settings screen. Choose a style, adjust it, and preview it right there on the page.
