@@ -4,7 +4,7 @@ Tags: confetti, celebration, animation, thank you page, effects
 Requires at least: 5.5
 Tested up to: 7.1.1
 Requires PHP: 7.4
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -45,9 +45,9 @@ The confetti script only loads on pages that actually use it, so the rest of you
 
 The free version fires confetti wherever you place the block or shortcode. [Confetti Premium](https://wpsunshine.com/plugins/confetti/?utm_source=wordpress.org&utm_medium=link&utm_campaign=confetti-readme&utm_content=integrations) hooks into the plugins you already use, so the confetti goes off on its own at the right moment: after a purchase, a form submission, a completed course, a new membership, an applied discount code and more.
 
-It works with 58 plugins, including:
+It works with 59 plugins, including:
 
-* **E-commerce:** WooCommerce, Easy Digital Downloads, SureCart, CheckoutWC, Sunshine Photo Cart, WP Simple Pay
+* **E-commerce:** WooCommerce, Easy Digital Downloads, SureCart, FluentCart, CheckoutWC, Sunshine Photo Cart, WP Simple Pay
 * **Forms:** WS Form, Gravity Forms, WPForms, Ninja Forms, Formidable Forms, Fluent Forms, Forminator, Contact Form 7, SureForms, JetFormBuilder, Elementor forms, Kadence forms
 * **Courses:** LearnDash, LifterLMS, Tutor LMS
 * **Memberships:** MemberPress, Paid Memberships Pro, Restrict Content Pro, Ultimate Member, ProfilePress
@@ -114,6 +114,10 @@ No. The confetti script only loads on pages that use the block, shortcode or cli
 
 Only if you turn it on. Anonymous usage data is off by default and can be enabled or disabled any time from the Usage tab. It never includes your site URL, email address or any personal data.
 
+= Where do I report security bugs found in this plugin? =
+
+Please report security bugs found in the source code of the Confetti plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/9e5fbd41-3954-4fbf-a8b2-1a910e4a9845). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
+
 == Screenshots ==
 
 1. Pick a confetti style on the settings page and preview it full screen before you save.
@@ -128,6 +132,9 @@ Only if you turn it on. Anonymous usage data is off by default and can be enable
 **Anonymous usage data.** Only if you tick the box on the welcome page or the Usage tab, the plugin sends anonymous usage data to wpsunshine.com once a week: plugin, WordPress and PHP versions, site language, theme name, which confetti styles and options you use, and which integrations are turned on or available. Your site URL, email address, and personal data are never sent. Nothing is sent while the box is unticked. See the WP Sunshine [privacy policy](https://wpsunshine.com/privacy-policy/).
 
 == Changelog ==
+
+= 2.0.2 - October 16, 2026 =
+* Enhancement: The Integrations tab now lists FluentCart among the plugins Confetti Premium works with.
 
 = 2.0.1 - September 28, 2026 =
 * New: A welcome page after you first turn the plugin on, with an optional email signup and the anonymous usage data question. The usage data notice on the settings page is gone.

@@ -7,6 +7,7 @@
 				{ "name": "WooCommerce", "class": "WooCommerce" },
 				{ "name": "CheckoutWC", "constant": "CFW_VERSION" },
 				{ "name": "Easy Digital Downloads", "class": "Easy_Digital_Downloads" },
+				{ "name": "FluentCart", "constant": "FLUENTCART_VERSION" },
 				{ "name": "SureCart", "constant": "SURECART_PLUGIN_FILE" },
 				{ "name": "WP Simple Pay", "constant": "SIMPLE_PAY_VERSION" },
 				{ "name": "Sunshine Photo Cart", "class": "Sunshine_Photo_Cart" },
