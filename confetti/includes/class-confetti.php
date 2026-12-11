@@ -338,16 +338,15 @@ class WPSunshine_Confetti {
 	 * Register the needed JS scripts.
 	 */
 	public function register_scripts() {
-		// Add timestamp to the script URL to prevent caching
-		$timestamp = time();
-		wp_register_script( 'confetti-core', WPS_CONFETTI_PLUGIN_URL . 'assets/js/confetti-core.js?' . $timestamp, '', WPS_CONFETTI_VERSION, true );
-		wp_register_script( 'confetti', WPS_CONFETTI_PLUGIN_URL . 'assets/js/confetti.js?' . $timestamp, array( 'jquery', 'confetti-core' ), WPS_CONFETTI_VERSION, true );
+		// The version in each URL changes when the plugin updates, so browsers can keep a copy until then.
+		wp_register_script( 'confetti-core', WPS_CONFETTI_PLUGIN_URL . 'assets/js/confetti-core.js', '', WPS_CONFETTI_VERSION, true );
+		wp_register_script( 'confetti', WPS_CONFETTI_PLUGIN_URL . 'assets/js/confetti.js', array( 'jquery', 'confetti-core' ), WPS_CONFETTI_VERSION, true );
 
 		// One script per style, so a page only downloads the ones it uses.
 		foreach ( WPSunshine_Confetti_Styles::get_available() as $style_id => $style ) {
 			$url = WPSunshine_Confetti_Styles::get_script_url( $style_id );
 			if ( $url ) {
-				wp_register_script( 'confetti-style-' . $style_id, $url . '?' . $timestamp, array( 'confetti' ), WPS_CONFETTI_VERSION, true );
+				wp_register_script( 'confetti-style-' . $style_id, $url, array( 'confetti' ), WPS_CONFETTI_VERSION, true );
 			}
 		}
 	}
@@ -483,6 +482,11 @@ class WPSunshine_Confetti {
 			foreach ( $this->required_styles as $style_id ) {
 				wp_enqueue_script( 'confetti-style-' . $style_id );
 			}
+		}
+
+		// An AJAX form fires its confetti later, from the response, so its style has to be on the page already.
+		if ( ! empty( $instance_id ) ) {
+			$this->require_style( $this->get_instance_style( $instance_id ) );
 		}
 
 		if ( $trigger && ! empty( $instance_id ) ) {
