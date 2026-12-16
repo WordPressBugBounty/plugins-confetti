@@ -1092,7 +1092,7 @@ class WPSunshine_Confetti_Options {
 
 		$post_data = wp_unslash( $_POST );
 
-		if ( ! isset( $post_data['wps_confetti_options'] ) || ! wp_verify_nonce( $post_data['wps_confetti_options'], 'wps_confetti_options' ) ) {
+		if ( ! isset( $post_data['wps_confetti_options'] ) || ! wp_verify_nonce( $post_data['wps_confetti_options'], 'wps_confetti_options' ) || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 

@@ -471,6 +471,9 @@ function wps_confetti_upgrade_popup() {
  * Request a review notice.
  */
 function wps_confetti_review_request() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
 	$options = get_option( 'wps_confetti' );
 	if ( ! empty( $options['review'] ) && 'dismissed' == $options['review'] ) {
 		return;
@@ -495,6 +498,7 @@ function wps_confetti_review_request() {
 					url: ajaxurl,
 					data: {
 						action: 'wps_confetti_dismiss_review',
+						nonce: '<?php echo esc_js( wp_create_nonce( 'wps_confetti_dismiss_review' ) ); ?>',
 					},
 					success: function( data, textStatus, jqXHR ) {
 						jQuery( '#wps-confetti-review' ).remove();
@@ -510,6 +514,10 @@ add_action( 'admin_notices', 'wps_confetti_review_request' );
  * Processes the dismiss notice for the review.
  */
 function wps_confetti_review_dismiss() {
+	check_ajax_referer( 'wps_confetti_dismiss_review', 'nonce' );
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die();
+	}
 	$options           = get_option( 'wps_confetti' );
 	$options['review'] = 'dismissed';
 	update_option( 'wps_confetti', $options );

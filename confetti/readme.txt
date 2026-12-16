@@ -4,7 +4,7 @@ Tags: confetti, celebration, animation, thank you page, effects
 Requires at least: 5.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.3
+Stable tag: 2.0.4
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -132,6 +132,10 @@ Please report security bugs found in the source code of the Confetti plugin thro
 **Anonymous usage data.** Only if you tick the box on the welcome page or the Usage tab, the plugin sends anonymous usage data to wpsunshine.com once a week: plugin, WordPress and PHP versions, site language, theme name, which confetti styles and options you use, and which integrations are turned on or available. Your site URL, email address, and personal data are never sent. Nothing is sent while the box is unticked. See the WP Sunshine [privacy policy](https://wpsunshine.com/privacy-policy/).
 
 == Changelog ==
+
+= 2.0.4 - December 15, 2026 =
+* Security: Only admins see the "leave a review" notice now, and only an admin can dismiss it. Before, any logged-in user could hide it. Thanks to Priyanshu Kumar Thakur for reporting this.
+* Security: Saving Confetti's settings now also checks that the user is an admin.
 
 = 2.0.3 - December 10, 2026 =
 * Enhancement: Browsers can now keep a copy of Confetti's scripts, so repeat visits load faster.
